@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重點7：等比通項公式 - 填充題</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#8B5CF6 0%,#6D28D9 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{background:#fff;border-radius:20px;padding:28px 24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .badge{background:#EDE9FE;color:#6D28D9;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:12px}
+  h1{font-size:20px;color:#2E1065;margin-bottom:6px;font-weight:800}
+  .subtitle{font-size:14px;color:#6B7280;margin-bottom:16px}
+  .formula-box{background:#F5F3FF;border:2px solid #DDD6FE;border-radius:12px;padding:14px;text-align:center;margin-bottom:20px}
+  .formula-box p{font-size:18px;font-weight:700;color:#6D28D9}
+  .formula-box small{font-size:12px;color:#8B5CF6;display:block;margin-top:4px}
+  .progress-bar{background:#E5E7EB;border-radius:8px;height:8px;margin-bottom:6px;overflow:hidden}
+  .progress-fill{background:linear-gradient(90deg,#8B5CF6,#A78BFA);height:100%;border-radius:8px;transition:width .4s ease}
+  .progress-text{font-size:13px;color:#6B7280;text-align:right;margin-bottom:6px}
+  .question-box{background:#F5F3FF;border-left:4px solid #8B5CF6;border-radius:12px;padding:18px;margin-bottom:16px}
+  .question-box p{font-size:16px;color:#2E1065;line-height:1.6;font-weight:500}
+  .hint{font-size:13px;color:#8B5CF6;margin-top:8px;font-style:italic}
+  .input-row{display:flex;gap:10px;margin-bottom:14px;align-items:center}
+  .ans-input{flex:1;border:2px solid #DDD6FE;border-radius:12px;padding:14px 16px;font-size:20px;font-weight:700;text-align:center;color:#2E1065;outline:none;transition:border .2s}
+  .ans-input:focus{border-color:#8B5CF6;box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+  .btn-submit{background:#8B5CF6;color:#fff;border:none;border-radius:12px;padding:14px 20px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn-submit:hover{background:#6D28D9}
+  .feedback{border-radius:12px;padding:14px 16px;font-size:14px;font-weight:600;text-align:center;display:none;margin-bottom:14px;line-height:1.6}
+  .feedback.correct{background:#D1FAE5;color:#065F46;display:block}
+  .feedback.wrong{background:#FEE2E2;color:#991B1B;display:block}
+  .btn-next{background:#8B5CF6;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:none}
+  .score-area{text-align:center;padding:24px 16px}
+  .score-big{font-size:64px;font-weight:900;background:linear-gradient(135deg,#8B5CF6,#A78BFA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .score-label{font-size:16px;color:#6B7280;margin-top:8px;margin-bottom:24px}
+  .btn-restart{background:linear-gradient(135deg,#8B5CF6,#A78BFA);color:#fff;border:none;border-radius:14px;padding:16px 32px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+  .qr-section{text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid #E5E7EB}
+  .qr-section p{font-size:12px;color:#9CA3AF;margin-top:8px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge">重點 7 · 填充題</div>
+  <h1>📈 等比數列通項公式</h1>
+  <p class="subtitle">根據公式計算各項的值</p>
+
+  <div class="formula-box">
+    <p>aₙ = a₁ × r ⁽ⁿ⁻¹⁾</p>
+    <small>a₁：首項　r：公比　n：第幾項</small>
+  </div>
+
+  <div id="game-area">
+    <div class="progress-text" id="prog-text">第 1 題 / 共 5 題</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="question-box">
+      <p id="q-text"></p>
+      <p class="hint" id="q-hint"></p>
+    </div>
+    <div class="input-row">
+      <input class="ans-input" type="number" id="ans-input" placeholder="？" onkeydown="if(event.key==='Enter')checkAns()">
+      <button class="btn-submit" onclick="checkAns()">確認</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="next-btn" onclick="nextQ()">下一題 →</button>
+  </div>
+
+  <div class="score-area hidden" id="result-area">
+    <div class="score-big" id="score-big"></div>
+    <div class="score-label" id="score-label"></div>
+    <button class="btn-restart" onclick="restart()">🔄 再玩一次</button>
+  </div>
+
+  <div class="qr-section">
+    <img id="qr-img" width="120" height="120" alt="QR Code">
+    <p>掃描開啟此遊戲</p>
+  </div>
+</div>
+
+<script>
+const questions=[
+  {q:"等比數列中，a₁ = 2，r = 3，求 a₄ = ？",hint:"提示：a₄ = 2 × 3⁽⁴⁻¹⁾ = 2 × 3³",ans:54,exp:"a₄ = 2 × 3³ = 2 × 27 = 54"},
+  {q:"等比數列中，a₁ = 32，r = ½，求 a₅ = ？",hint:"提示：a₅ = 32 × (½)⁴",ans:2,exp:"a₅ = 32 × (½)⁴ = 32 × (1/16) = 2"},
+  {q:"等比數列 2, 6, 18, 54, ...，求 a₆ = ？",hint:"提示：r = 3，a₆ = 2 × 3⁵",ans:486,exp:"r = 3，a₆ = 2 × 3⁵ = 2 × 243 = 486"},
+  {q:"等比數列中，a₁ = 5，a₄ = 40，求公比 r = ？",hint:"提示：40 = 5 × r³ → r³ = 8",ans:2,exp:"a₄ = a₁×r³ → 40 = 5×r³ → r³ = 8 → r = 2"},
+  {q:"等比數列 4, −8, 16, −32, ...，求 a₅ = ？",hint:"提示：r = −2，a₅ = 4 × (−2)⁴",ans:64,exp:"r = −2，a₅ = 4 × (−2)⁴ = 4 × 16 = 64"}
+];
+let cur=0,score=0,answered=false;
+function showQ(){
+  const q=questions[cur];
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-hint').textContent=q.hint;
+  document.getElementById('prog-text').textContent=`第 ${cur+1} 題 / 共 ${questions.length} 題`;
+  document.getElementById('prog-fill').style.width=`${(cur/questions.length)*100}%`;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  const inp=document.getElementById('ans-input');inp.value='';inp.disabled=false;inp.focus();
+  document.querySelector('.btn-submit').disabled=false;
+  answered=false;
+}
+function checkAns(){
+  if(answered)return;
+  const val=parseInt(document.getElementById('ans-input').value);
+  if(isNaN(val))return;
+  answered=true;
+  document.getElementById('ans-input').disabled=true;
+  document.querySelector('.btn-submit').disabled=true;
+  const q=questions[cur];
+  const fb=document.getElementById('feedback');
+  if(val===q.ans){score++;fb.className='feedback correct';fb.textContent='✅ 答對！'+q.exp;}
+  else{fb.className='feedback wrong';fb.textContent='❌ 答錯了。正確解題：'+q.exp;}
+  if(cur<questions.length-1){document.getElementById('next-btn').style.display='block';}
+  else{setTimeout(showResult,1400);}
+}
+function nextQ(){cur++;showQ();}
+function showResult(){
+  document.getElementById('game-area').classList.add('hidden');
+  document.getElementById('result-area').classList.remove('hidden');
+  const pct=Math.round(score/questions.length*100);
+  document.getElementById('score-big').textContent=`${score}/${questions.length}`;
+  const msgs=['等比公式需要多練習 💪','有進步！繼續加油 😊','很不錯！快全對了 🌟','全對！等比公式完全掌握 🏆'];
+  document.getElementById('score-label').textContent=msgs[pct<40?0:pct<70?1:pct<100?2:3];
+}
+function restart(){cur=0;score=0;document.getElementById('game-area').classList.remove('hidden');document.getElementById('result-area').classList.add('hidden');showQ();}
+document.getElementById('qr-img').src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent(window.location.href);
+showQ();
+</script>
+</body>
+</html>

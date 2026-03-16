@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重點8：等比中項 - 選擇題</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#F97316 0%,#C2410C 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{background:#fff;border-radius:20px;padding:28px 24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .badge{background:#FFEDD5;color:#C2410C;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:12px}
+  h1{font-size:20px;color:#7C2D12;margin-bottom:6px;font-weight:800}
+  .subtitle{font-size:14px;color:#6B7280;margin-bottom:16px}
+  .formula-box{background:#FFF7ED;border:2px solid #FED7AA;border-radius:12px;padding:14px;text-align:center;margin-bottom:20px}
+  .formula-box p{font-size:18px;font-weight:700;color:#C2410C}
+  .formula-box small{font-size:12px;color:#F97316;display:block;margin-top:4px}
+  .progress-bar{background:#E5E7EB;border-radius:8px;height:8px;margin-bottom:6px;overflow:hidden}
+  .progress-fill{background:linear-gradient(90deg,#F97316,#FB923C);height:100%;border-radius:8px;transition:width .4s ease}
+  .progress-text{font-size:13px;color:#6B7280;text-align:right;margin-bottom:6px}
+  .question-box{background:#FFF7ED;border-left:4px solid #F97316;border-radius:12px;padding:18px;margin-bottom:18px;min-height:80px}
+  .question-box p{font-size:17px;color:#7C2D12;line-height:1.5;font-weight:600}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .opt-btn{border:2px solid #FFEDD5;background:#FFF7ED;border-radius:12px;padding:16px 8px;font-size:18px;font-weight:700;color:#C2410C;cursor:pointer;transition:all .15s;min-height:64px}
+  .opt-btn:hover{border-color:#F97316;background:#FFEDD5;transform:translateY(-1px)}
+  .opt-btn.correct{background:#D1FAE5;border-color:#10B981;color:#065F46}
+  .opt-btn.wrong{background:#FEE2E2;border-color:#EF4444;color:#991B1B}
+  .opt-btn:disabled{cursor:not-allowed;transform:none}
+  .feedback{border-radius:12px;padding:14px 16px;font-size:14px;font-weight:600;text-align:center;display:none;margin-bottom:14px;line-height:1.6}
+  .feedback.correct{background:#D1FAE5;color:#065F46;display:block}
+  .feedback.wrong{background:#FEE2E2;color:#991B1B;display:block}
+  .btn-next{background:#F97316;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:none}
+  .score-area{text-align:center;padding:24px 16px}
+  .score-big{font-size:64px;font-weight:900;background:linear-gradient(135deg,#F97316,#FB923C);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .score-label{font-size:16px;color:#6B7280;margin-top:8px;margin-bottom:24px}
+  .btn-restart{background:linear-gradient(135deg,#F97316,#FB923C);color:#fff;border:none;border-radius:14px;padding:16px 32px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+  .qr-section{text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid #E5E7EB}
+  .qr-section p{font-size:12px;color:#9CA3AF;margin-top:8px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge">重點 8 · 選擇題</div>
+  <h1>🔢 等比中項</h1>
+  <p class="subtitle">若 a, b, c 成等比，b 是 a 與 c 的等比中項</p>
+
+  <div class="formula-box">
+    <p>b² = a × c</p>
+    <small>等比中項的平方 = 前後兩項之積</small>
+  </div>
+
+  <div id="game-area">
+    <div class="progress-text" id="prog-text">第 1 題 / 共 5 題</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="question-box"><p id="q-text"></p></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="next-btn" onclick="nextQ()">下一題 →</button>
+  </div>
+
+  <div class="score-area hidden" id="result-area">
+    <div class="score-big" id="score-big"></div>
+    <div class="score-label" id="score-label"></div>
+    <button class="btn-restart" onclick="restart()">🔄 再玩一次</button>
+  </div>
+
+  <div class="qr-section">
+    <img id="qr-img" width="120" height="120" alt="QR Code">
+    <p>掃描開啟此遊戲</p>
+  </div>
+</div>
+
+<script>
+const questions=[
+  {q:"若 2, b, 8 成等比，則 b 的正值為？",opts:["3","4","6","2"],ans:1,exp:"b² = 2×8 = 16 → b = ±4，正值為 4"},
+  {q:"若 3, b, 48 成等比，則 b 的正值為？",opts:["9","12","15","16"],ans:1,exp:"b² = 3×48 = 144 → b = ±12，正值為 12"},
+  {q:"在 4 與 16 之間插入一個正的等比中項，其值為？",opts:["6","8","10","12"],ans:1,exp:"b² = 4×16 = 64 → b = ±8，正值為 8"},
+  {q:"若 a, 6, b 成等比，則 a × b = ？",opts:["24","30","36","42"],ans:2,exp:"b² = a×b 等比中項性質：6² = a×b → a×b = 36"},
+  {q:"若 x, 4, y 成等比，且 x, y 均為正數，x+y 的最小值為？",opts:["6","8","10","12"],ans:1,exp:"xy = 16，由算幾不等式 x+y ≥ 2√(xy) = 2×4 = 8，等號成立時 x=y=4"}
+];
+let cur=0,score=0,answered=false;
+function showQ(){
+  const q=questions[cur];
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('prog-text').textContent=`第 ${cur+1} 題 / 共 ${questions.length} 題`;
+  document.getElementById('prog-fill').style.width=`${(cur/questions.length)*100}%`;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  const cont=document.getElementById('options');cont.innerHTML='';
+  q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt-btn';b.textContent=o;b.onclick=()=>choose(i);cont.appendChild(b);});
+  answered=false;
+}
+function choose(i){
+  if(answered)return;answered=true;
+  const q=questions[cur];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.ans].classList.add('correct');
+  const fb=document.getElementById('feedback');
+  if(i===q.ans){score++;btns[i].classList.add('correct');fb.className='feedback correct';fb.textContent='✅ 答對！'+q.exp;}
+  else{btns[i].classList.add('wrong');fb.className='feedback wrong';fb.textContent='❌ 答錯。正確解題：'+q.exp;}
+  if(cur<questions.length-1){document.getElementById('next-btn').style.display='block';}
+  else{setTimeout(showResult,1400);}
+}
+function nextQ(){cur++;showQ();}
+function showResult(){
+  document.getElementById('game-area').classList.add('hidden');
+  document.getElementById('result-area').classList.remove('hidden');
+  const pct=Math.round(score/questions.length*100);
+  document.getElementById('score-big').textContent=`${score}/${questions.length}`;
+  const msgs=['等比中項要多練習 💪','有進步！繼續加油 😊','快全對了！很優秀 🌟','滿分！等比中項完全掌握 🏆'];
+  document.getElementById('score-label').textContent=msgs[pct<40?0:pct<70?1:pct<100?2:3];
+}
+function restart(){cur=0;score=0;document.getElementById('game-area').classList.remove('hidden');document.getElementById('result-area').classList.add('hidden');showQ();}
+document.getElementById('qr-img').src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent(window.location.href);
+showQ();
+</script>
+</body>
+</html>

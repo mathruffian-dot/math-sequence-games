@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重點6：等比數列識別 - 配對題</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#14B8A6 0%,#0F766E 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{background:#fff;border-radius:20px;padding:28px 24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .badge{background:#CCFBF1;color:#0F766E;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:12px}
+  h1{font-size:20px;color:#134E4A;margin-bottom:6px;font-weight:800}
+  .subtitle{font-size:14px;color:#6B7280;margin-bottom:14px}
+  .formula-box{background:#F0FDFA;border:2px solid #99F6E4;border-radius:12px;padding:12px;text-align:center;margin-bottom:18px}
+  .formula-box p{font-size:16px;font-weight:700;color:#0F766E}
+  .formula-box small{font-size:12px;color:#14B8A6;display:block;margin-top:3px}
+  .progress-bar{background:#E5E7EB;border-radius:8px;height:8px;margin-bottom:6px;overflow:hidden}
+  .progress-fill{background:linear-gradient(90deg,#14B8A6,#5EEAD4);height:100%;border-radius:8px;transition:width .4s ease}
+  .progress-text{font-size:13px;color:#6B7280;text-align:right;margin-bottom:6px}
+  .instructions{font-size:13px;color:#9CA3AF;margin-bottom:14px;text-align:center}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .col-label{font-size:12px;color:#9CA3AF;font-weight:700;text-align:center;margin-bottom:4px;letter-spacing:.05em}
+  .left-col,.right-col{display:flex;flex-direction:column;gap:8px}
+  .match-item{border:2px solid #99F6E4;background:#F0FDFA;border-radius:12px;padding:14px 10px;text-align:center;font-size:14px;font-weight:600;color:#134E4A;cursor:pointer;transition:all .15s;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.4}
+  .match-item:hover{border-color:#14B8A6;background:#CCFBF1;transform:scale(1.02)}
+  .match-item.selected{border-color:#14B8A6;background:#CCFBF1;box-shadow:0 0 0 3px rgba(20,184,166,.25);transform:scale(1.02)}
+  .match-item.matched{border-color:#10B981;background:#D1FAE5;color:#065F46;cursor:default;transform:none}
+  .match-item.wrong-flash{border-color:#EF4444;background:#FEE2E2;animation:shake .3s ease}
+  .match-item:disabled{cursor:default}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .match-result{font-size:13px;text-align:center;padding:10px;border-radius:10px;margin-bottom:12px;display:none}
+  .match-result.show{display:block}
+  .score-tracker{text-align:center;font-size:14px;color:#6B7280;margin-bottom:16px;font-weight:600}
+  .score-tracker span{color:#14B8A6;font-size:18px;font-weight:800}
+  .btn-next{background:#14B8A6;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:none}
+  .score-area{text-align:center;padding:24px 16px}
+  .score-big{font-size:64px;font-weight:900;background:linear-gradient(135deg,#14B8A6,#5EEAD4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .score-label{font-size:16px;color:#6B7280;margin-top:8px;margin-bottom:24px}
+  .btn-restart{background:linear-gradient(135deg,#14B8A6,#5EEAD4);color:#fff;border:none;border-radius:14px;padding:16px 32px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+  .qr-section{text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid #E5E7EB}
+  .qr-section p{font-size:12px;color:#9CA3AF;margin-top:8px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge">重點 6 · 配對題</div>
+  <h1>🔄 等比數列識別</h1>
+  <p class="subtitle">將數列與對應的公比 r 配對</p>
+
+  <div class="formula-box">
+    <p>aₙ₊₁ ÷ aₙ = r（公比）</p>
+    <small>等比數列：任意相鄰兩項之比為固定常數 r</small>
+  </div>
+
+  <div id="game-area">
+    <div class="progress-text" id="prog-text">第 1 組 / 共 3 組</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <p class="instructions">先點左側數列，再點右側公比進行配對</p>
+    <div class="score-tracker">已配對：<span id="match-count">0</span> / <span id="match-total">4</span> 組</div>
+    <div class="match-grid">
+      <div>
+        <div class="col-label">數列</div>
+        <div class="left-col" id="left-col"></div>
+      </div>
+      <div>
+        <div class="col-label">公比 r</div>
+        <div class="right-col" id="right-col"></div>
+      </div>
+    </div>
+    <div class="match-result" id="match-result"></div>
+    <button class="btn-next" id="next-btn" onclick="nextRound()">下一組 →</button>
+  </div>
+
+  <div class="score-area hidden" id="result-area">
+    <div class="score-big" id="score-big"></div>
+    <div class="score-label" id="score-label"></div>
+    <button class="btn-restart" onclick="restart()">🔄 再玩一次</button>
+  </div>
+
+  <div class="qr-section">
+    <img id="qr-img" width="120" height="120" alt="QR Code">
+    <p>掃描開啟此遊戲</p>
+  </div>
+</div>
+
+<script>
+const rounds = [
+  {
+    pairs:[
+      {left:"3, 6, 12, 24",right:"r = 2",match:0},
+      {left:"10, 5, 2.5, 1.25",right:"r = ½",match:1},
+      {left:"1, −3, 9, −27",right:"r = −3",match:2},
+      {left:"4, 4, 4, 4",right:"r = 1",match:3}
+    ]
+  },
+  {
+    pairs:[
+      {left:"2, 6, 18, 54",right:"r = 3",match:0},
+      {left:"81, 27, 9, 3",right:"r = ⅓",match:1},
+      {left:"1, −1, 1, −1",right:"r = −1",match:2},
+      {left:"5, 10, 20, 40",right:"r = 2",match:3}
+    ]
+  },
+  {
+    pairs:[
+      {left:"100, 50, 25, 12.5",right:"r = ½",match:0},
+      {left:"2, −4, 8, −16",right:"r = −2",match:1},
+      {left:"3, 9, 27, 81",right:"r = 3",match:2},
+      {left:"1, 0.1, 0.01, 0.001",right:"r = 0.1",match:3}
+    ]
+  }
+];
+
+let cur=0,totalScore=0,roundScore=0,matchCount=0,selectedLeft=null,selectedRight=null,matched=[];
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function showRound(){
+  const r=rounds[cur];
+  document.getElementById('prog-text').textContent=`第 ${cur+1} 組 / 共 ${rounds.length} 組`;
+  document.getElementById('prog-fill').style.width=`${(cur/rounds.length)*100}%`;
+  document.getElementById('match-total').textContent=r.pairs.length;
+  document.getElementById('match-count').textContent='0';
+  document.getElementById('match-result').className='match-result';
+  document.getElementById('next-btn').style.display='none';
+  selectedLeft=null;selectedRight=null;matched=[];roundScore=0;matchCount=0;
+
+  const lefts=shuffle(r.pairs.map((p,i)=>({...p,origIdx:i})));
+  const rights=shuffle(r.pairs.map((p,i)=>({right:p.right,match:p.match,origIdx:i})));
+
+  const lc=document.getElementById('left-col');lc.innerHTML='';
+  const rc=document.getElementById('right-col');rc.innerHTML='';
+
+  lefts.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='match-item';el.dataset.match=p.match;el.dataset.side='left';el.dataset.origIdx=p.origIdx;
+    el.textContent=p.left;el.onclick=()=>selectLeft(el);
+    lc.appendChild(el);
+  });
+  rights.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='match-item';el.dataset.match=p.match;el.dataset.side='right';
+    el.textContent=p.right;el.onclick=()=>selectRight(el);
+    rc.appendChild(el);
+  });
+}
+
+function selectLeft(el){
+  if(el.classList.contains('matched'))return;
+  document.querySelectorAll('.left-col .match-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLeft=el;
+  if(selectedRight)tryMatch();
+}
+function selectRight(el){
+  if(el.classList.contains('matched'))return;
+  document.querySelectorAll('.right-col .match-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRight=el;
+  if(selectedLeft)tryMatch();
+}
+
+function tryMatch(){
+  const lMatch=parseInt(selectedLeft.dataset.match);
+  const rMatch=parseInt(selectedRight.dataset.match);
+  if(lMatch===rMatch){
+    selectedLeft.classList.remove('selected');selectedRight.classList.remove('selected');
+    selectedLeft.classList.add('matched');selectedRight.classList.add('matched');
+    matchCount++;roundScore++;
+    document.getElementById('match-count').textContent=matchCount;
+    if(matchCount===rounds[cur].pairs.length){
+      totalScore++;
+      const mr=document.getElementById('match-result');
+      mr.className='match-result show';mr.style.background='#D1FAE5';mr.style.color='#065F46';
+      mr.textContent='🎉 全部配對正確！你完全掌握等比數列的公比了！';
+      if(cur<rounds.length-1){document.getElementById('next-btn').style.display='block';}
+      else{setTimeout(showResult,1600);}
+    }
+  } else {
+    selectedLeft.classList.add('wrong-flash');selectedRight.classList.add('wrong-flash');
+    setTimeout(()=>{
+      selectedLeft.classList.remove('wrong-flash','selected');
+      selectedRight.classList.remove('wrong-flash','selected');
+      selectedLeft=null;selectedRight=null;
+    },400);
+    return;
+  }
+  selectedLeft=null;selectedRight=null;
+}
+
+function nextRound(){cur++;showRound();}
+function showResult(){
+  document.getElementById('game-area').classList.add('hidden');
+  document.getElementById('result-area').classList.remove('hidden');
+  const pct=Math.round(totalScore/rounds.length*100);
+  document.getElementById('score-big').textContent=`${totalScore}/${rounds.length}`;
+  const msgs=['需要再練習識別等比數列 💪','不錯！再試一次更好 😊','配對高手！幾乎全對 🌟','完美！等比數列識別超強 🏆'];
+  document.getElementById('score-label').textContent=msgs[pct<40?0:pct<70?1:pct<100?2:3];
+}
+function restart(){cur=0;totalScore=0;document.getElementById('game-area').classList.remove('hidden');document.getElementById('result-area').classList.add('hidden');showRound();}
+document.getElementById('qr-img').src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent(window.location.href);
+showRound();
+</script>
+</body>
+</html>

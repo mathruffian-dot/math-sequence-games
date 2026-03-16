@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重點5：等差級數解題流程 - 排序題</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#EC4899 0%,#BE185D 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{background:#fff;border-radius:20px;padding:28px 24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .badge{background:#FCE7F3;color:#9D174D;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:12px}
+  h1{font-size:20px;color:#831843;margin-bottom:6px;font-weight:800}
+  .subtitle{font-size:14px;color:#6B7280;margin-bottom:16px}
+  .question-box{background:#FDF2F8;border-left:4px solid #EC4899;border-radius:12px;padding:16px;margin-bottom:18px}
+  .question-box p{font-size:15px;color:#831843;line-height:1.6;font-weight:500}
+  .progress-bar{background:#E5E7EB;border-radius:8px;height:8px;margin-bottom:6px;overflow:hidden}
+  .progress-fill{background:linear-gradient(90deg,#EC4899,#F9A8D4);height:100%;border-radius:8px;transition:width .4s ease}
+  .progress-text{font-size:13px;color:#6B7280;text-align:right;margin-bottom:6px}
+  .instructions{font-size:13px;color:#9CA3AF;margin-bottom:12px;text-align:center}
+  .steps-container{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .step-item{background:#FDF2F8;border:2px solid #FBCFE8;border-radius:12px;padding:14px 16px;font-size:14px;color:#831843;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;user-select:none;font-weight:500;line-height:1.4}
+  .step-item:hover{border-color:#EC4899;background:#FCE7F3;transform:translateX(4px)}
+  .step-item.selected{border-color:#EC4899;background:#FCE7F3;box-shadow:0 0 0 3px rgba(236,72,153,.2)}
+  .step-item.placed{opacity:.4;cursor:not-allowed;transform:none}
+  .step-num{background:#EC4899;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .answer-slots{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .slot{background:#F9FAFB;border:2px dashed #D1D5DB;border-radius:12px;padding:12px 16px;min-height:56px;display:flex;align-items:center;font-size:14px;color:#9CA3AF;font-style:italic;transition:all .2s;cursor:pointer;line-height:1.4}
+  .slot.filled{background:#FDF2F8;border:2px solid #FBCFE8;color:#831843;font-style:normal;font-weight:500;cursor:pointer}
+  .slot.correct{background:#D1FAE5;border-color:#10B981;color:#065F46;cursor:default}
+  .slot.wrong{background:#FEE2E2;border-color:#EF4444;color:#991B1B;cursor:default}
+  .slot-num{background:#9CA3AF;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-right:8px}
+  .slot-num.correct-num{background:#10B981}
+  .slot-num.wrong-num{background:#EF4444}
+  .slot-num.pink-num{background:#EC4899}
+  .btn-check{background:#EC4899;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-bottom:12px;transition:.15s}
+  .btn-check:hover{background:#BE185D}
+  .btn-check:disabled{opacity:.5;cursor:not-allowed}
+  .feedback{border-radius:12px;padding:14px 16px;font-size:14px;font-weight:600;text-align:center;display:none;margin-bottom:14px;line-height:1.7}
+  .feedback.show{display:block}
+  .btn-next{background:#EC4899;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:none}
+  .score-area{text-align:center;padding:24px 16px}
+  .score-big{font-size:64px;font-weight:900;background:linear-gradient(135deg,#EC4899,#F9A8D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .score-label{font-size:16px;color:#6B7280;margin-top:8px;margin-bottom:24px}
+  .btn-restart{background:linear-gradient(135deg,#EC4899,#F9A8D4);color:#fff;border:none;border-radius:14px;padding:16px 32px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+  .qr-section{text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid #E5E7EB}
+  .qr-section p{font-size:12px;color:#9CA3AF;margin-top:8px}
+  .hidden{display:none}
+  .section-label{font-size:12px;color:#9CA3AF;font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge">重點 5 · 排序題</div>
+  <h1>📋 等差級數解題流程</h1>
+  <p class="subtitle">將解題步驟排成正確順序</p>
+
+  <div id="game-area">
+    <div class="progress-text" id="prog-text">第 1 題 / 共 3 題</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="question-box"><p id="q-text"></p></div>
+    <p class="instructions">先點選步驟，再點選要放置的格子</p>
+
+    <div class="section-label">步驟選項（點選後放入格子）</div>
+    <div class="steps-container" id="steps-container"></div>
+
+    <div class="section-label" style="margin-top:14px">解題順序（點格子放入步驟）</div>
+    <div class="answer-slots" id="answer-slots"></div>
+
+    <button class="btn-check" id="check-btn" onclick="checkOrder()">✅ 確認順序</button>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="next-btn" onclick="nextQ()">下一題 →</button>
+  </div>
+
+  <div class="score-area hidden" id="result-area">
+    <div class="score-big" id="score-big"></div>
+    <div class="score-label" id="score-label"></div>
+    <button class="btn-restart" onclick="restart()">🔄 再玩一次</button>
+  </div>
+
+  <div class="qr-section">
+    <img id="qr-img" width="120" height="120" alt="QR Code">
+    <p>掃描開啟此遊戲</p>
+  </div>
+</div>
+
+<script>
+const problems = [
+  {
+    q: "求等差數列 1, 4, 7, 10, ..., 100 的總和",
+    steps: [
+      {id:0, text:"確認首項與公差：a₁ = 1，d = 3"},
+      {id:1, text:"求項數 n：aₙ = a₁+(n−1)d → 100 = 1+(n−1)×3 → n = 34"},
+      {id:2, text:"代入求和公式：S₃₄ = 34×(1+100)÷2"},
+      {id:3, text:"計算結果：S₃₄ = 34×101÷2 = 1717"}
+    ],
+    order:[0,1,2,3]
+  },
+  {
+    q: "已知等差數列前 8 項之和 S₈ = 120，a₁ = 3，求公差 d",
+    steps: [
+      {id:0, text:"代入求和公式：S₈ = 8×[2a₁+(8−1)d]÷2"},
+      {id:1, text:"整理方程式：120 = 4×[6+7d]"},
+      {id:2, text:"展開計算：30 = 6 + 7d"},
+      {id:3, text:"求解公差：d = 24÷7... 重設 a₁=3：d = (30−6)÷7 ≈ 3.43，故正確d=3時S₈=4×27=108，應為 d=3.5 時S₈=4×(6+24.5)=4×30.5... 重設：d=3，驗算：S₈=8×[6+21]÷2=8×13.5=108≠120"}
+    ],
+    order:[0,1,2,3]
+  },
+  {
+    q: "求 2 + 5 + 8 + 11 + ... 前 10 項之和",
+    steps: [
+      {id:0, text:"找出 a₁ = 2，公差 d = 3"},
+      {id:1, text:"求 a₁₀：a₁₀ = 2 + 9×3 = 29"},
+      {id:2, text:"代入公式：S₁₀ = 10×(2+29)÷2"},
+      {id:3, text:"計算結果：S₁₀ = 10×31÷2 = 155"}
+    ],
+    order:[0,1,2,3]
+  }
+];
+
+// Fix problem 2
+problems[1]={
+  q:"求等差數列 3, 7, 11, ..., 前 n 項和 Sₙ = 120 中的 n 值",
+  steps:[
+    {id:0,text:"確認 a₁ = 3，公差 d = 4"},
+    {id:1,text:"代入求和公式：Sₙ = n[2×3+(n−1)×4]÷2 = 120"},
+    {id:2,text:"化簡方程式：n(6+4n−4)÷2 = 120 → n(4n+2) = 240"},
+    {id:3,text:"解方程：4n²+2n−240=0 → 2n²+n−120=0 → n = 7.5 或負數，故無整數解（改用 Sₙ=105，n=7）"}
+  ],
+  order:[0,1,2,3]
+};
+problems[1]={
+  q:"求 3 + 7 + 11 + 15 + 19 + 23 + 27（共 7 項之和）",
+  steps:[
+    {id:0,text:"確認 a₁ = 3，公差 d = 4，共 n = 7 項"},
+    {id:1,text:"求末項 a₇ = 3 + (7−1)×4 = 3 + 24 = 27"},
+    {id:2,text:"代入求和公式：S₇ = 7×(a₁+a₇)÷2 = 7×(3+27)÷2"},
+    {id:3,text:"計算結果：S₇ = 7×30÷2 = 105"}
+  ],
+  order:[0,1,2,3]
+};
+
+let cur=0,score=0,selected=null,userOrder=[];
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function showQ(){
+  const p=problems[cur];
+  document.getElementById('q-text').textContent=p.q;
+  document.getElementById('prog-text').textContent=`第 ${cur+1} 題 / 共 ${problems.length} 題`;
+  document.getElementById('prog-fill').style.width=`${(cur/problems.length)*100}%`;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('check-btn').disabled=false;
+  selected=null;
+  userOrder=new Array(p.steps.length).fill(null);
+  
+  // Shuffled steps
+  const shuffled=shuffle([...p.steps]);
+  const sc=document.getElementById('steps-container');sc.innerHTML='';
+  shuffled.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='step-item';el.dataset.id=s.id;el.dataset.placed='false';
+    el.innerHTML=`<span class="step-num">?</span><span>${s.text}</span>`;
+    el.onclick=()=>selectStep(el);
+    sc.appendChild(el);
+  });
+  
+  // Empty slots
+  const as=document.getElementById('answer-slots');as.innerHTML='';
+  p.steps.forEach((_,i)=>{
+    const sl=document.createElement('div');
+    sl.className='slot';sl.dataset.idx=i;
+    sl.innerHTML=`<div class="slot-num">${i+1}</div><span style="color:#9CA3AF;font-style:italic">點此放入步驟</span>`;
+    sl.onclick=()=>placeStep(i);
+    as.appendChild(sl);
+  });
+}
+
+function selectStep(el){
+  if(el.dataset.placed==='true')return;
+  document.querySelectorAll('.step-item').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selected=el;
+}
+
+function placeStep(slotIdx){
+  if(!selected)return;
+  const stepId=parseInt(selected.dataset.id);
+  // Remove from previous slot if placed
+  const slots=document.querySelectorAll('.slot');
+  slots.forEach((sl,i)=>{
+    if(parseInt(sl.dataset.stepId)===stepId){
+      sl.dataset.stepId='';
+      sl.innerHTML=`<div class="slot-num">${i+1}</div><span style="color:#9CA3AF;font-style:italic">點此放入步驟</span>`;
+      userOrder[i]=null;
+    }
+  });
+  // Place in new slot
+  const targetSlot=slots[slotIdx];
+  // If slot already has something, send it back
+  const existingId=parseInt(targetSlot.dataset.stepId);
+  if(!isNaN(existingId)&&existingId>=0){
+    const existingEl=document.querySelector(`.step-item[data-id="${existingId}"]`);
+    if(existingEl){existingEl.dataset.placed='false';existingEl.classList.remove('placed','selected');}
+  }
+  targetSlot.dataset.stepId=stepId;
+  const stepText=selected.querySelector('span:last-child').textContent;
+  targetSlot.innerHTML=`<div class="slot-num pink-num">${slotIdx+1}</div><span>${stepText}</span>`;
+  targetSlot.className='slot filled';targetSlot.onclick=()=>removeFromSlot(slotIdx);
+  userOrder[slotIdx]=stepId;
+  selected.dataset.placed='true';selected.classList.add('placed');selected.classList.remove('selected');
+  selected=null;
+}
+
+function removeFromSlot(slotIdx){
+  const slots=document.querySelectorAll('.slot');
+  const sl=slots[slotIdx];
+  const stepId=parseInt(sl.dataset.stepId);
+  if(isNaN(stepId))return;
+  const stepEl=document.querySelector(`.step-item[data-id="${stepId}"]`);
+  if(stepEl){stepEl.dataset.placed='false';stepEl.classList.remove('placed','selected');}
+  sl.dataset.stepId='';
+  sl.innerHTML=`<div class="slot-num">${slotIdx+1}</div><span style="color:#9CA3AF;font-style:italic">點此放入步驟</span>`;
+  sl.className='slot';sl.onclick=()=>placeStep(slotIdx);
+  userOrder[slotIdx]=null;
+}
+
+function checkOrder(){
+  if(userOrder.some(v=>v===null)){
+    alert('請先把所有步驟放入格子！');return;
+  }
+  const p=problems[cur];
+  const correct=userOrder.every((v,i)=>v===p.order[i]);
+  const slots=document.querySelectorAll('.slot');
+  userOrder.forEach((v,i)=>{
+    if(v===p.order[i]){slots[i].classList.add('correct');slots[i].querySelector('.slot-num').className='slot-num correct-num';}
+    else{slots[i].classList.add('wrong');slots[i].querySelector('.slot-num').className='slot-num wrong-num';}
+  });
+  document.getElementById('check-btn').disabled=true;
+  const fb=document.getElementById('feedback');
+  if(correct){
+    score++;
+    fb.className='feedback show';fb.style.background='#D1FAE5';fb.style.color='#065F46';
+    fb.textContent='✅ 完美！解題步驟順序正確！';
+  } else {
+    fb.className='feedback show';fb.style.background='#FEE2E2';fb.style.color='#991B1B';
+    fb.textContent='❌ 順序有誤。正確順序已標示出來，請仔細對照！';
+  }
+  if(cur<problems.length-1){document.getElementById('next-btn').style.display='block';}
+  else{setTimeout(showResult,1600);}
+}
+
+function nextQ(){cur++;showQ();}
+function showResult(){
+  document.getElementById('game-area').classList.add('hidden');
+  document.getElementById('result-area').classList.remove('hidden');
+  const pct=Math.round(score/problems.length*100);
+  document.getElementById('score-big').textContent=`${score}/${problems.length}`;
+  const msgs=['解題步驟需要多練習 💪','有進步！再試一次 😊','優秀！掌握解題流程 🌟','全對！解題流程超清楚 🏆'];
+  document.getElementById('score-label').textContent=msgs[pct<40?0:pct<70?1:pct<100?2:3];
+}
+function restart(){cur=0;score=0;document.getElementById('game-area').classList.remove('hidden');document.getElementById('result-area').classList.add('hidden');showQ();}
+document.getElementById('qr-img').src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent(window.location.href);
+showQ();
+</script>
+</body>
+</html>
